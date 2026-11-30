@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/wgd-modular/carciofo-firmware/compare/v0.6.1...v0.7.0) (2026-11-30)
+
+
+### Features
+
+* Add Knock on Wood percussion firmware ([#28](https://github.com/wgd-modular/carciofo-firmware/issues/28)) ([2db06f4](https://github.com/wgd-modular/carciofo-firmware/commit/2db06f488be310de905554e14f331da34f15d662))
+
 ## [0.6.1](https://github.com/wgd-modular/carciofo-firmware/compare/v0.6.0...v0.6.1) (2026-10-24)
 
 
