@@ -4,9 +4,12 @@
 namespace knock {
 namespace {
 constexpr float pi = 3.14159265358979323846f;
+constexpr float min_pitch = 55.f;
+constexpr float max_pitch = 14080.f; // P1 at 440 Hz, transposed by 5 V at 1 V/oct.
+static_assert(max_pitch<kRate/2.f, "Fundamental must be below Nyquist");
 float clamp(float x, float lo, float hi) { return !std::isfinite(x) ? lo : (x < lo ? lo : (x > hi ? hi : x)); }
 uint32_t next(uint32_t& state) { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return state; }
-float frequency(float n) { return 55.f * std::exp2(3.f*n); }
+float frequency(float n) { return min_pitch * std::exp2(3.f*n); }
 float duration(float n) { return .08f * std::exp(std::log(25.f)*n); }
 int parameter(int pot) { return pot==0?0:pot==1?1:5; }
 constexpr float motion=.008f, noon=.035f, candidate_motion=.06f;
@@ -279,7 +282,7 @@ Parameters Core::Target() const {
         if(dest==0) pitch_octaves+=cv_[input]*depth_[input];
         else if(dest!=2) n[parameter(dest)]=clamp(n[parameter(dest)]+cv_[input]/5.f*depth_[input],0,1);
     }
-    return {clamp(frequency(n[0])*std::exp2(pitch_octaves),55,1760),n[1],.15f+.85f*n[2],n[3],n[4],duration(n[5])};
+    return {clamp(frequency(n[0])*std::exp2(pitch_octaves),min_pitch,max_pitch),n[1],.15f+.85f*n[2],n[3],n[4],duration(n[5])};
 }
 ModelConfig Core::TargetModel() const {
     ModelConfig result=model_; result.position=position_smooth_;
@@ -431,8 +434,12 @@ void Core::Coefficients(Voice& v) {
     for(int i=0;i<kModes;++i) {
         Mode& m=v.modes[i]; const float hz=modes[i].hz;
         m.weight=modes[i].gain;
-        // Fully dormant modes have no phase/state and cannot fold back into audibility.
-        if(hz==0 || hz>=9600) { m.x=m.y=0; m.c=m.s=0; m.radius=0; continue; }
+        // An upper mode outside the band has zero output gain. Let an existing
+        // tail decay so it can return when pitch falls. Leave fresh modes dormant.
+        const bool inaudible=i>0 && hz>=kUpperModeLimitHz;
+        if(hz==0 || (i==0 && hz>=kRate/2.f) || (inaudible && m.x==0 && m.y==0)) {
+            m.x=m.y=0; m.c=m.s=0; m.radius=0; continue;
+        }
         const float angle=2*pi*hz/kRate; m.c=std::cos(angle); m.s=std::sin(angle);
         const float t=modes[i].t60;
         m.radius=std::exp(-6.90775527898f/(kRate*t));
