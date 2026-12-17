@@ -313,7 +313,7 @@ LED lights white until you let go. Each firmware chapter lists what it keeps.
 #table(columns: (auto, 1fr),
   table.header([Feature], [Details]),
   [Format], [Eurorack, 6 HP],
-  [Platform], [Electro-Smith Daisy Seed, Arm Cortex-M7],
+  [Platform], [Electro-Smith Daisy Seed (1 MB or 65 MB), Arm Cortex-M7],
   [Audio], [Stereo in and out, 48 kHz],
   [Controls], [Four knobs, two buttons, one RGB LED],
   [CV inputs], [Two, 0 V to +5 V],
@@ -343,6 +343,12 @@ your browser and needs nothing installed.
 The flasher always offers the firmwares of the latest release, together
 with their controls. It can also flash a `.bin` file of your own, for
 example one you built yourself.
+
+The Daisy Seed comes in two versions: with 65 MB of memory, or as a cheaper
+1 MB version that leaves out the 64 MB memory chip. Most firmwares run on
+both. Those that hold long stretches of audio, like delays and reverbs, need
+the 65 MB Seed, and the flasher marks them. On a 1 MB Seed they do not run;
+flash another firmware the same way as always.
 
 == Building from source
 

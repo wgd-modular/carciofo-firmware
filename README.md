@@ -9,6 +9,8 @@ A repository to collect different firmwares for the daisy-based Carciofo module,
 
 Flash your module straight from the browser with the [Carciofo web flasher](https://wgd-modular.github.io/carciofo-firmware/). Open it in Google Chrome or Edge, connect the Daisy Seed over USB, hold BOOT and tap RESET to enter the bootloader, then pick a firmware and press flash. It lists every firmware of the latest release together with its controls, and can also flash a local `.bin` you built yourself.
 
+The Daisy Seed comes with 65 MB of memory or as a cheaper 1 MB version that leaves out the 64 MB SDRAM chip. Most firmwares run on both, but those that keep long audio buffers in the SDRAM, like delays and reverbs, only run on the 65 MB Seed. The web flasher marks every firmware with the Seeds it runs on. CI works this out from the built firmwares, `pixi run report` shows it for a local build.
+
 Prefer to grab the raw binaries? Every firmware is pre-compiled and attached to the [latest release](https://github.com/wgd-modular/carciofo-firmware/releases/latest).
 
 
