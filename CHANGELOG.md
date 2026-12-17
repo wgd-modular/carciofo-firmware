@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/wgd-modular/carciofo-firmware/compare/v0.6.1...v0.7.0) (2026-12-17)
+
+
+### Features
+
+* Add Knock on Wood percussion firmware ([#28](https://github.com/wgd-modular/carciofo-firmware/issues/28)) ([2db06f4](https://github.com/wgd-modular/carciofo-firmware/commit/2db06f488be310de905554e14f331da34f15d662))
+* Report which Daisy Seed each firmware runs on ([#32](https://github.com/wgd-modular/carciofo-firmware/issues/32)) ([653caed](https://github.com/wgd-modular/carciofo-firmware/commit/653caed8c330bb5b8f280c59faa3fbc2b5951a0a))
+
+
+### Bug Fixes
+
+* Extend Knock on Wood pitch tracking ([#31](https://github.com/wgd-modular/carciofo-firmware/issues/31)) ([0e4ee54](https://github.com/wgd-modular/carciofo-firmware/commit/0e4ee54d51988c7835581e5e5bf7c44465962aa1))
+
 ## [0.6.1](https://github.com/wgd-modular/carciofo-firmware/compare/v0.6.0...v0.6.1) (2026-10-24)
 
 
