@@ -347,8 +347,9 @@ example one you built yourself.
 The Daisy Seed comes in two versions: with 65 MB of memory, or as a cheaper
 1 MB version that leaves out the 64 MB memory chip. Most firmwares run on
 both. Those that hold long stretches of audio, like delays and reverbs, need
-the 65 MB Seed, and the flasher marks them. On a 1 MB Seed they do not run;
-flash another firmware the same way as always.
+the 65 MB Seed, and the flasher marks them#(if data.firmwares.any(fw =>
+fw.seeds != none) [, as does each firmware chapter]). On a 1 MB Seed they
+do not run; flash another firmware the same way as always.
 
 == Building from source
 
@@ -372,6 +373,8 @@ manual.
 
 #let colour-of(fw) = accents.at(calc.rem(
   data.firmwares.position(other => other.id == fw.id), accents.len()))
+#let seeds-of(fw) = if fw.seeds == none { none } else if fw.seeds.len() > 1 [
+  1 MB and 65 MB] else [#fw.seeds.first().replace("MB", " MB") only]
 #let instruments = data.firmwares.filter(fw => not fw.tool)
 #let tools = data.firmwares.filter(fw => fw.tool)
 
@@ -394,6 +397,11 @@ instrument or effect. Each has its own chapter with all of its controls#(
     {
       text(font: serif, weight: 600, size: 11pt, fill: colour.darken(10%),
         link(label(fw.id), fw.title))
+      if fw.seeds != none and fw.seeds.len() == 1 {
+        h(2mm)
+        text(size: 7pt, weight: 600, fill: colour,
+          [#fw.seeds.first().replace("MB", " MB") Seed])
+      }
       linebreak()
       text(size: 8.3pt, fill: ink-soft, fw.summary)
     },
@@ -419,6 +427,8 @@ instrument or effect. Each has its own chapter with all of its controls#(
     eyebrow.update(if fw.tool [For builders] else [Firmware])
     [#heading(level: 1, fw.title) #label(fw.id)]
 
+    let key(body) = text(weight: 600, fill: colour, body)
+    let rows = ()
     if fw.history != none {
       let h = fw.history
       let people = h.authors.map(a => {
@@ -428,18 +438,22 @@ instrument or effect. Each has its own chapter with all of its controls#(
           [#a.name (#link("https://github.com/" + a.login, "@" + a.login))]
         }
       })
-      let key(body) = text(weight: 600, fill: colour, body)
+      rows += (
+        key[By], people.join(", "),
+        key[Added], month(h.added),
+        key[Last change], [#month(h.updated) in #link("https://github.com/"
+          + data.repo + "/commit/" + h.commit, raw(h.commit))],
+        key[Source], link("https://github.com/" + data.repo + "/tree/main/"
+          + fw.path, raw(fw.path)),
+      )
+    }
+    if fw.seeds != none { rows += (key[Daisy Seed], seeds-of(fw)) }
+    if rows.len() > 0 {
       block(below: 5mm, {
         set text(size: 7.5pt, fill: ink-soft)
         show raw: set text(size: 7.5pt)
         grid(columns: (auto, 1fr), column-gutter: 3mm, row-gutter: 1.6mm,
-          key[By], people.join(", "),
-          key[Added], month(h.added),
-          key[Last change], [#month(h.updated) in #link("https://github.com/"
-            + data.repo + "/commit/" + h.commit, raw(h.commit))],
-          key[Source], link("https://github.com/" + data.repo + "/tree/main/"
-            + fw.path, raw(fw.path)),
-        )
+          ..rows)
       })
     }
 

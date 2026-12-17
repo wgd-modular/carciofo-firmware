@@ -4,9 +4,12 @@
 # from its README.md: the first `#` heading is the firmware's name, any text
 # before the first `##` heading its introduction, and each `##` heading a
 # section of the chapter. Who worked on a firmware and when it last changed
-# comes from the git history of its folder. The result is written to
+# comes from the git history of its folder. With --seeds pointing at the
+# firmwares.json of `pixi run report --json`, every chapter also tells which
+# Daisy Seed the firmware runs on. The result is written to
 # manual/build/carciofo-manual.pdf.
 #
+import argparse
 import datetime
 import json
 import os
@@ -154,7 +157,7 @@ def history(folder):
     }
 
 
-def collect():
+def collect(seeds):
     firmwares = []
     readmes = sorted((ROOT / "src").glob("*/README.md"),
                      key=lambda path: (path.parent.name in TOOLS,
@@ -171,6 +174,7 @@ def collect():
             "path": str(folder.relative_to(ROOT)),
             "tool": folder.name in TOOLS,
             "history": history(folder),
+            "seeds": seeds.get(folder.name, {}).get("seeds"),
         })
 
     names = {}
@@ -199,8 +203,15 @@ def collect():
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seeds", type=pathlib.Path,
+                        help="firmwares.json from firmware_report.py")
+    args = parser.parse_args()
+    seeds = {}
+    if args.seeds:
+        seeds = json.loads(args.seeds.read_text())["firmwares"]
     OUT.mkdir(exist_ok=True)
-    data = collect()
+    data = collect(seeds)
     (OUT / "data.json").write_text(json.dumps(data, indent=2,
                                               ensure_ascii=False))
     print("Collected {} firmwares".format(len(data["firmwares"])))

@@ -15,6 +15,10 @@ on:
         required: false
         type: string
         default: ""
+      firmwares-artifact:
+        required: false
+        type: string
+        default: ""
 
 jobs:
   manual:
@@ -33,8 +37,20 @@ jobs:
           environments: manual
           cache: true
 
+      - name: Download firmware report
+        if: ${{ inputs.firmwares-artifact }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.firmwares-artifact }}
+          path: artifacts
+
       - name: Build manual
-        run: pixi run manual
+        run: |
+          if [ -f artifacts/firmwares.json ]; then
+            pixi run manual --seeds artifacts/firmwares.json
+          else
+            pixi run manual
+          fi
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
