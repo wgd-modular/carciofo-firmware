@@ -6,6 +6,7 @@
 // runtime. STK Wood ratios/gains retain notices/STK-LICENSE; see NOTICES.md.
 namespace knock {
 constexpr int kRate = 48000, kBlock = 16, kModes = 12, kExcitation = 288;
+constexpr float kUpperModeTaperHz = 6000.f, kUpperModeLimitHz = 9600.f;
 constexpr float kPi = 3.14159265358979323846f;
 struct Parameters { float pitch, softness, strength, hollow, warmth, decay; };
 enum class Body : int { Original = 0, Wood1 = 1, Wood2 = 2, FreeBar = 3, String = 4, Skin = 5 };
@@ -72,6 +73,11 @@ inline int ModeCount(const ModelConfig& model) {
 inline float ContactForce(const Parameters& p, const ModelConfig& model) {
     return ((p.strength-.65f)/.85f)*model.force_coupling;
 }
+inline float UpperModeTaper(float hz) {
+    if(hz<=kUpperModeTaperHz) return 1.f;
+    if(hz>=kUpperModeLimitHz) return 0.f;
+    return .5f+.5f*std::cos(kPi*(hz-kUpperModeTaperHz)/(kUpperModeLimitHz-kUpperModeTaperHz));
+}
 // p uses physical units from Core.Target(), not the recipe's normalized values.
 // Frequencies/gains describe the mode bank, not FFT peaks after the exciter/DC filter.
 inline void ResolveModes(const Parameters& p, const ModelConfig& model, ModalInfo (&out)[kModes]) {
@@ -80,6 +86,7 @@ inline void ResolveModes(const Parameters& p, const ModelConfig& model, ModalInf
     const float* ratios=model.body==Body::Original?original_ratios:model.body==Body::Wood1?wood1:
         model.body==Body::Wood2?wood2:model.body==Body::FreeBar?bar_ratios:
         model.body==Body::String?string_ratios:skin_ratios;
+    const float position_mix=model.position_enabled?UpperModeTaper(p.pitch*ratios[1]):1.f;
     const bool organic=static_cast<int>(model.body)>=3;
     float weights[kModes]={}, sum=0;
     for(int i=0;i<count;++i) {
@@ -96,14 +103,20 @@ inline void ResolveModes(const Parameters& p, const ModelConfig& model, ModalInf
     for(int i=0;i<kModes;++i) {
         if(i>=count) { out[i]={0,0,0}; continue; }
         const float ratio=ratios[i], hz=p.pitch*ratio;
-        const float taper=hz<=6000?1:hz>=9600?0:(.5f+.5f*std::cos(kPi*(hz-6000)/3600));
+        const float taper=i==0?1.f:UpperModeTaper(hz);
         const float impact=1+.75f*force*(1-1/ratio);
         float gain=weights[i]/sum*taper*impact;
         if(model.position_enabled) {
-            if(model.body==Body::FreeBar) gain*=PositionLut(bar_position[i],model.position);
-            else if(model.body==Body::String) gain*=std::sin(kPi*(i+1)*(.08f+.84f*model.position));
-            else if(model.body==Body::Skin) gain*=PositionLut(skin_position[i],model.position);
-            else gain*=std::cos(kPi*(i+1)*model.position);
+            float position_gain;
+            if(model.body==Body::FreeBar) position_gain=PositionLut(bar_position[i],model.position);
+            else if(model.body==Body::String) position_gain=std::sin(kPi*(i+1)*(.08f+.84f*model.position));
+            else if(model.body==Body::Skin) position_gain=PositionLut(skin_position[i],model.position);
+            else position_gain=std::cos(kPi*(i+1)*model.position);
+            // Fade out the fundamental's position response as the first upper
+            // mode fades out, so a position node cannot mute the last mode.
+            if(i==0 && position_mix<1.f)
+                position_gain=std::copysign(1.f+(std::fabs(position_gain)-1.f)*position_mix,position_gain);
+            gain*=position_gain;
         }
         float relative;
         if(model.loss==Loss::Original) {
