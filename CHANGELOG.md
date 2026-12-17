@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/wgd-modular/carciofo-firmware/compare/v0.7.0...v0.8.0) (2026-12-17)
+
+
+### Features
+
+* **manual:** Say which Daisy Seed each firmware runs on ([#34](https://github.com/wgd-modular/carciofo-firmware/issues/34)) ([9d9fe88](https://github.com/wgd-modular/carciofo-firmware/commit/9d9fe880218d720d3ab47b34efcd657b8fdde824))
+
 ## [0.7.0](https://github.com/wgd-modular/carciofo-firmware/compare/v0.6.1...v0.7.0) (2026-12-17)
 
 
