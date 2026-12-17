@@ -66,6 +66,13 @@ The manual is built in the same way, with its own small environment, into `manua
 pixi run manual
 ```
 
+To have every firmware chapter say which Daisy Seed it runs on, build the firmwares first and hand the manual their report:
+
+```shell
+pixi run report --json manual/build/firmwares.json
+pixi run manual --seeds manual/build/firmwares.json
+```
+
 When working on a single firmware it can be handy to drop into the environment with `pixi shell` and call `make` inside the firmware's folder directly.
 
 

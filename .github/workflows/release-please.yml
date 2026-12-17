@@ -35,12 +35,13 @@ jobs:
       contents: write
 
   manual-attach:
-    needs: release-please
+    needs: [release-please, build-and-attach]
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
     uses: ./.github/workflows/build-manual.yml
     with:
       ref: ${{ needs.release-please.outputs.tag_name }}
       attach-to-release: true
       tag-name: ${{ needs.release-please.outputs.tag_name }}
+      firmwares-artifact: firmwares-${{ github.sha }}
     permissions:
       contents: write

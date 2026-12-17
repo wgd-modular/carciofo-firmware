@@ -11,6 +11,9 @@ jobs:
       contents: write
 
   manual:
+    needs: build
     uses: ./.github/workflows/build-manual.yml
+    with:
+      firmwares-artifact: firmwares-${{ github.sha }}
     permissions:
       contents: read
