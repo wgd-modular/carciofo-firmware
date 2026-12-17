@@ -20,6 +20,10 @@ args = [{ arg = "firmware", default = "" }]
 cmd = "python build_firmwares.py {{ firmware }}"
 depends-on = ["build-libs"]
 
+[tasks.report]
+description = "Show which Daisy Seed each built firmware runs on"
+cmd = "python firmware_report.py"
+
 [tasks.clean]
 description = "Remove all build output, including the libraries"
 cmd = "python build_firmwares.py --clean"
