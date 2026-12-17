@@ -137,6 +137,15 @@ main { max-width: 1060px; margin: 0 auto; padding: 44px 24px 60px; }
   line-height: 1.5;
 }
 
+.seed-note {
+  margin: -12px 0 30px;
+  padding: 0 4px;
+  line-height: 1.55;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+.seed-note strong { color: var(--ink); }
+
 /* ---------- cards ---------- */
 
 .cards {
@@ -204,6 +213,39 @@ main { max-width: 1060px; margin: 0 auto; padding: 44px 24px 60px; }
 .card.verde .card-head { background: var(--verde); }
 
 .card-body { padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.seeds {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.seeds-label {
+  color: var(--ink-soft);
+  font-weight: 500;
+  margin-right: 2px;
+}
+.seed {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cobalt-deep);
+}
+.seed.yes { background: var(--cobalt-deep); color: var(--cream-soft); }
+.seed.no {
+  color: var(--ink-soft);
+  border-color: var(--line);
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.card.teal .seed { border-color: var(--teal-deep); }
+.card.teal .seed.yes { background: var(--teal-deep); }
+.card.terracotta .seed { border-color: var(--terracotta); }
+.card.terracotta .seed.yes { background: var(--terracotta); }
+.card.verde .seed { border-color: var(--verde); }
+.card.verde .seed.yes { background: var(--verde); }
+.card .seed.no { border-color: var(--line); background: none; }
+
 .desc { margin: 0; line-height: 1.55; font-size: 0.94rem; color: var(--ink-soft); }
 
 .controls h3 {

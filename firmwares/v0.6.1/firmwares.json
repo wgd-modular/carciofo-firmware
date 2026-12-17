@@ -1,0 +1,65 @@
+{
+  "firmwares": {
+    "acciaio": {
+      "flash": 95836,
+      "sdram": 0,
+      "seeds": [
+        "1MB",
+        "65MB"
+      ]
+    },
+    "doppio": {
+      "flash": 110388,
+      "sdram": 0,
+      "seeds": [
+        "1MB",
+        "65MB"
+      ]
+    },
+    "eco": {
+      "flash": 92252,
+      "sdram": 6144024,
+      "seeds": [
+        "65MB"
+      ]
+    },
+    "hardware-test": {
+      "flash": 95680,
+      "sdram": 0,
+      "seeds": [
+        "1MB",
+        "65MB"
+      ]
+    },
+    "nembo": {
+      "flash": 130284,
+      "sdram": 0,
+      "seeds": [
+        "1MB",
+        "65MB"
+      ]
+    },
+    "quattro": {
+      "flash": 94080,
+      "sdram": 780124,
+      "seeds": [
+        "65MB"
+      ]
+    },
+    "reverb": {
+      "flash": 92196,
+      "sdram": 658612,
+      "seeds": [
+        "65MB"
+      ]
+    },
+    "tocco": {
+      "flash": 93248,
+      "sdram": 0,
+      "seeds": [
+        "1MB",
+        "65MB"
+      ]
+    }
+  }
+}

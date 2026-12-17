@@ -16,6 +16,34 @@ async function loadRelease() {
   return res.json();
 }
 
+// The release workflow writes firmwares.json next to the mirrored binaries:
+// per firmware its flash size, SDRAM use and the Seeds it runs on.
+async function loadSeeds(tag) {
+  try {
+    const res = await fetch(`firmwares/${tag}/firmwares.json`);
+    if (!res.ok) return null;
+    return (await res.json()).firmwares;
+  } catch (e) {
+    return null;
+  }
+}
+
+const SEEDS = ["1MB", "65MB"];
+
+function seedChips(info) {
+  const runs = new Set(info.seeds);
+  const label = runs.size === SEEDS.length
+    ? "Runs on the 1 MB and the 65 MB Daisy Seed"
+    : `Runs on the ${info.seeds.map(s => s.replace("MB", " MB")).join(" and ")} Daisy Seed only`;
+  const chips = SEEDS.map(s => {
+    const ok = runs.has(s);
+    const tip = ok ? `Runs on the ${s.replace("MB", " MB")} Seed`
+      : "Needs the 64 MB memory chip the 1 MB Seed leaves out";
+    return `<span class="seed ${ok ? "yes" : "no"}" title="${tip}">${s.replace("MB", " MB")}</span>`;
+  }).join("");
+  return `<p class="seeds" aria-label="${label}"><span class="seeds-label">Daisy Seed</span>${chips}</p>`;
+}
+
 function firmwareName(assetName) {
   return assetName.replace(/\.bin$/, "");
 }
@@ -64,7 +92,7 @@ function parseReadme(md) {
 
 /* ---------- cards ---------- */
 
-function buildCard(asset, tag, accent) {
+function buildCard(asset, tag, accent, info) {
   const fw = firmwareName(asset.name);
   const card = document.createElement("article");
   card.className = `card ${accent}`;
@@ -75,6 +103,7 @@ function buildCard(asset, tag, accent) {
       <span class="ver">${tag}</span>
     </div>
     <div class="card-body">
+      ${info ? seedChips(info) : ""}
       <p class="desc">Loading description…</p>
       <div class="controls" hidden><h3>Controls</h3><table></table></div>
       <p class="status-line" hidden></p>
@@ -126,6 +155,9 @@ async function render() {
       $("#manual").hidden = false;
     }
 
+    const seeds = await loadSeeds(release.tag_name);
+    if (seeds) $("#seed-note").hidden = false;
+
     const bins = release.assets
       .filter(a => a.name.endsWith(".bin"))
       .sort((a, b) => {
@@ -135,7 +167,8 @@ async function render() {
 
     const cards = $("#cards");
     bins.forEach((asset, i) =>
-      cards.appendChild(buildCard(asset, release.tag_name, ACCENTS[i % ACCENTS.length])));
+      cards.appendChild(buildCard(asset, release.tag_name, ACCENTS[i % ACCENTS.length],
+        seeds && seeds[firmwareName(asset.name)])));
   } catch (err) {
     $("#release-chip").textContent = "release list unavailable";
     const box = $("#load-error");
