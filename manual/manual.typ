@@ -319,6 +319,82 @@ LED lights white until you let go. Each firmware chapter lists what it keeps.
   [CV inputs], [Two, 0 V to +5 V],
   [Firmware], [Changed over USB from the browser, see the next chapter],
 )
+
+#pagebreak(weak: true)
+
+== Connecting power
+
+The Carciofo is powered from the bus board of your case through a
+#box[10-pin] ribbon cable, whose red edge carries −12 V. Hold the module with
+its back towards you and the top up: the red stripe goes on the right of the
+power header. At the other end it goes to the side of the bus board marked
+−12 V.
+
+// The back of the board drawn 1:1 from the KiCad files, with a magnified
+// detail of the header. Positions are in millimetres from the left edge of
+// the page and the top of the figure, as in assets/power.svg.
+#let stripe = rgb("#b8382f")
+#let figure-at(x, y, body) = place(top + left, dx: x * 1mm - 15mm,
+  dy: y * 1mm, body)
+#let tag(body) = text(weight: 600, size: 6pt, tracking: 0.18em,
+  fill: ink-soft, upper(body))
+#let pin(body, fill: ink) = text(weight: 600, size: 7pt, fill: fill, body)
+#let callout(title, body, fill: cobalt-deep) = {
+  text(font: serif, weight: 600, size: 9.5pt, fill: fill, title)
+  linebreak()
+  text(size: 7.8pt, body)
+}
+#let dot(x, y, fill) = figure-at(x - 0.6, y - 0.6, circle(radius: 0.6mm,
+  fill: fill))
+#let wire(x0, y0, x1, stroke) = figure-at(calc.min(x0, x1), y0,
+  line(length: calc.abs(x1 - x0) * 1mm, stroke: 0.5pt + stroke))
+// Columns of the header in the detail, left to right.
+#let columns = (88.33, 95.41, 102.5, 109.58, 116.67)
+#block(height: 119.5mm, width: 100%, below: 3mm, {
+  figure-at(0, 0, image("assets/power.svg", width: 148mm))
+  figure-at(15, 6, block(width: 27mm, stack(spacing: 2.6mm,
+    par(leading: 0.4em, text(font: serif, style: "italic", weight: 600,
+      size: 12pt, fill: cobalt-deep)[Seen from the back]),
+    line(length: 10mm, stroke: 0.8pt + limone),
+    text(size: 7.5pt, fill: ink-soft)[With the top up, as it sits in the
+      case.],
+  )))
+  figure-at(44, 1.2, box(width: 10mm, tag[Top]))
+  figure-at(44, 116.8, box(width: 29.25mm, align(center, tag[Bottom])))
+  figure-at(72, 0.6, text(size: 7.5pt, style: "italic", fill: ink-soft)[
+    ↑ To the bus board])
+
+  dot(69.38, 12.75, stripe)
+  wire(69.38, 12.75, 79.5, stripe)
+  figure-at(80.5, 8.15, block(width: 52mm, callout(fill: stripe)[Red
+    stripe][−12 V. It goes on the right, toward the edge of the board.]))
+
+  dot(56, 65, cobalt-deep)
+  wire(42.5, 65, 56, cobalt-deep)
+  figure-at(15, 61.4, block(width: 27mm, callout[Daisy Seed][Its USB
+    socket at the top is for flashing, see the next chapter.]))
+
+  for (x, body, fill) in ((columns.at(0), [+12 V], ink),
+      (columns.at(4), [−12 V], stripe)) {
+    figure-at(x - 6, 66.4, box(width: 12mm, align(center,
+      pin(fill: fill, body))))
+  }
+  figure-at(columns.at(1), 65.4, line(length: (columns.at(3)
+    - columns.at(1)) * 1mm, stroke: 0.5pt + ink-soft))
+  figure-at(columns.at(2) - 6, 66.4, box(width: 12mm, align(center,
+    pin[GND])))
+  figure-at(80.5, 74, block(width: 52mm, callout[Under the plug][The board
+    is marked too, with +12 and −12 beside the pins and _red stripe_ along
+    the edge. The print is small, and the plug covers it.]))
+})
+
+#plaque(colour: terracotta, inset: 3mm)[
+  #set text(size: 8pt)
+  Switch off your case before you plug in or unplug a module, and make sure
+  the plug sits on all ten pins. If the cable goes on the wrong way round,
+  diodes on the Carciofo keep the power out and the module simply stays
+  off. Turn the plug around and it will start.
+]
 ]
 
 // -------------------------------------------------------------- flashing
