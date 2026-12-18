@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/wgd-modular/carciofo-firmware/compare/v0.9.0...v0.9.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* Explain which way round the power cable goes in the manual ([#37](https://github.com/wgd-modular/carciofo-firmware/issues/37)) ([933adf5](https://github.com/wgd-modular/carciofo-firmware/commit/933adf56fce39a971c8d131de3d1b6e7ac1dbc30))
+
 ## [0.9.0](https://github.com/wgd-modular/carciofo-firmware/compare/v0.8.0...v0.9.0) (2026-12-17)
 
 
