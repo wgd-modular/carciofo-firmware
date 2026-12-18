@@ -58,12 +58,19 @@ async function fetchReadme(fw, tag) {
 
 function parseReadme(md) {
   const lines = md.split("\n");
+  const heading = lines.find(l => /^#\s/.test(l));
+  const title = heading ? heading.replace(/^#\s+/, "").trim() : "";
   let description = "";
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i].trim();
     if (!l || l.startsWith("#")) continue;
     if (l.startsWith("|")) break;
-    description = l;
+    const para = [l];
+    while (i + 1 < lines.length && lines[i + 1].trim() &&
+           !/^[#|`]/.test(lines[i + 1].trim())) {
+      para.push(lines[++i].trim());
+    }
+    description = para.join(" ");
     if (description.endsWith(":")) {
       for (let j = i + 1; j < lines.length; j++) {
         const f = lines[j].trim();
@@ -87,7 +94,7 @@ function parseReadme(md) {
       rows.push(cells);
     }
   }
-  return { description, rows };
+  return { title, description, rows };
 }
 
 /* ---------- cards ---------- */
@@ -99,7 +106,7 @@ function buildCard(asset, tag, accent, info) {
   card.innerHTML = `
     <div class="card-head">
       <svg class="fw-mark" viewBox="0 0 33 33" aria-hidden="true"><use href="pattern.svg#c" fill="currentColor"/></svg>
-      <h2>${fw.replace(/-/g, " ")}</h2>
+      <h2>${fw.replace(/[-_]/g, " ")}</h2>
       <span class="ver">${tag}</span>
     </div>
     <div class="card-body">
@@ -122,7 +129,12 @@ function buildCard(asset, tag, accent, info) {
       $(".desc", card).textContent = "No description available.";
       return;
     }
-    const { description, rows } = parseReadme(md);
+    const { title, description, rows } = parseReadme(md);
+    if (title) {
+      const h2 = $(".card-head h2", card);
+      h2.textContent = title;
+      h2.classList.add("titled");
+    }
     $(".desc", card).textContent = description || "No description available.";
     if (rows.length) {
       const table = $(".controls table", card);
