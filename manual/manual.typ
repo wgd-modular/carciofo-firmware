@@ -634,10 +634,10 @@ panel on before you solder, so everything lines up.
   figure-at(0, 0, image("assets/build-front.svg", width: 148mm))
   figure-at(15, 0.6, tag[Front])
   figure-at(50.5, 0.6, tag[Back])
-  figure-at(87, 53.4, block(width: 46mm, callout(fill: rust)[No gaps][Every part
+  figure-at(87, 58.4, block(width: 46mm, callout(fill: rust)[No gaps][Every part
     sits flat on the board.]))
-  figure-at(87, 66.4, tag[P1 from the back])
-  figure-at(87, 97.6, block(width: 46mm, callout(fill: rust)[Check for
+  figure-at(87, 71.4, tag[P1 from the back])
+  figure-at(87, 102.6, block(width: 46mm, callout(fill: rust)[Check for
     bridges][The legs of P1 sit right above the voltage regulator. At OUT R, a
     jack leg sits close to a small capacitor.]))
   figure-at(80.6, 5.0, text(size: 6.4pt, weight: 700, fill: rust)[P1])
