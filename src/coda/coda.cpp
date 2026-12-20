@@ -61,6 +61,7 @@ static const float kDeadIn = 0.10f;
 static const float kDeadOut = 0.13f;
 static const float kStepHyst = 0.18f;
 static const float kNudge = 0.05f;
+static const float kFilterRes = 0.82f;
 static const uint32_t kTapMs = 300;
 static const uint32_t kHoldMs = 300;
 static const uint32_t kDoubleTapMs = 300;
@@ -877,18 +878,23 @@ static void ReadKnobs(uint32_t now) {
   }
 }
 
+// Comes up over the first stretch of the knob, then stays. Eased off in the
+// bass, where a peak would only make the kick boom.
+static float FilterRes(float amount, float hz, float bass) {
+  float res = 0.12f + (kFilterRes - 0.12f) * Clamp(amount / 0.3f, 0.f, 1.f);
+  if (hz < 250.f) res *= bass + (1.f - bass) * hz / 250.f;
+  return res;
+}
+
 static void ApplyEffects() {
   int fs = effSide[FX_FILTER];
   float fa = effAmount[FX_FILTER];
   if (fs < 0) {
     sFilterHz = Expo(fa, 18000.f, 90.f);
-    sFilterRes = 0.12f + 0.48f * fa;
+    sFilterRes = FilterRes(fa, sFilterHz, 0.6f);
   } else if (fs > 0) {
-    float hz = Expo(fa, 25.f, 7000.f);
-    sFilterHz = hz;
-    float res = 0.12f + 0.48f * fa;
-    if (hz < 250.f) res *= hz / 250.f;
-    sFilterRes = res;
+    sFilterHz = Expo(fa, 25.f, 7000.f);
+    sFilterRes = FilterRes(fa, sFilterHz, 0.f);
   }
   float riser = Clamp((fa - 0.6f) / 0.4f, 0.f, 1.f);
   sNoise = fs > 0 ? 0.12f * riser * riser : 0.f;
