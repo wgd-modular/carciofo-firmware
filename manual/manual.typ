@@ -16,6 +16,7 @@
 #let cream-soft = rgb("#fffbf1")
 #let ink = rgb("#22304a")
 #let ink-soft = rgb("#51607d")
+#let stripe = rgb("#b8382f")
 #let accents = (cobalt, teal, terracotta, verde)
 
 #let accent = state("accent", cobalt)
@@ -172,6 +173,23 @@
     inset: 1.2mm, breakable: height > 140mm, inner)
 }
 
+// Labels for the drawings. Positions are in millimetres from the left edge
+// of the page and the top of the figure, as in the SVG files.
+#let figure-at(x, y, body) = place(top + left, dx: x * 1mm - 15mm,
+  dy: y * 1mm, body)
+#let tag(body) = text(weight: 600, size: 6pt, tracking: 0.18em,
+  fill: ink-soft, upper(body))
+#let pin(body, fill: ink) = text(weight: 600, size: 7pt, fill: fill, body)
+#let callout(title, body, fill: cobalt-deep) = {
+  text(font: serif, weight: 600, size: 9.5pt, fill: fill, title)
+  linebreak()
+  text(size: 7.8pt, body)
+}
+#let dot(x, y, fill) = figure-at(x - 0.6, y - 0.6, circle(radius: 0.6mm,
+  fill: fill))
+#let wire(x0, y0, x1, stroke) = figure-at(calc.min(x0, x1), y0,
+  line(length: calc.abs(x1 - x0) * 1mm, stroke: 0.5pt + stroke))
+
 // ----------------------------------------------------------------- cover
 
 #let tiles-end = 189mm
@@ -317,12 +335,13 @@ LED lights white until you let go. Each firmware chapter lists what it keeps.
   [Audio], [Stereo in and out, 48 kHz],
   [Controls], [Four knobs, two buttons, one RGB LED],
   [CV inputs], [Two, 0 V to +5 V],
-  [Firmware], [Changed over USB from the browser, see the next chapter],
+  [Firmware], [Changed over USB from the browser, see
+    #link(<flashing>)[Flashing a firmware]],
 )
 
 #pagebreak(weak: true)
 
-== Connecting power
+== Connecting power <power>
 
 The Carciofo is powered from the bus board of your case through a
 #box[10-pin] ribbon cable, whose red edge carries −12 V. Hold the module with
@@ -331,23 +350,8 @@ power header. At the other end it goes to the side of the bus board marked
 −12 V.
 
 // The back of the board drawn 1:1 from the KiCad files, with a magnified
-// detail of the header. Positions are in millimetres from the left edge of
-// the page and the top of the figure, as in assets/power.svg.
-#let stripe = rgb("#b8382f")
-#let figure-at(x, y, body) = place(top + left, dx: x * 1mm - 15mm,
-  dy: y * 1mm, body)
-#let tag(body) = text(weight: 600, size: 6pt, tracking: 0.18em,
-  fill: ink-soft, upper(body))
-#let pin(body, fill: ink) = text(weight: 600, size: 7pt, fill: fill, body)
-#let callout(title, body, fill: cobalt-deep) = {
-  text(font: serif, weight: 600, size: 9.5pt, fill: fill, title)
-  linebreak()
-  text(size: 7.8pt, body)
-}
-#let dot(x, y, fill) = figure-at(x - 0.6, y - 0.6, circle(radius: 0.6mm,
-  fill: fill))
-#let wire(x0, y0, x1, stroke) = figure-at(calc.min(x0, x1), y0,
-  line(length: calc.abs(x1 - x0) * 1mm, stroke: 0.5pt + stroke))
+// detail of the header.
+
 // Columns of the header in the detail, left to right.
 #let columns = (88.33, 95.41, 102.5, 109.58, 116.67)
 #block(height: 119.5mm, width: 100%, below: 3mm, {
@@ -372,7 +376,7 @@ power header. At the other end it goes to the side of the bus board marked
   dot(56, 65, cobalt-deep)
   wire(42.5, 65, 56, cobalt-deep)
   figure-at(15, 61.4, block(width: 27mm, callout[Daisy Seed][Its USB
-    socket at the top is for flashing, see the next chapter.]))
+    connector at the top is for #link(<flashing>)[flashing].]))
 
   for (x, body, fill) in ((columns.at(0), [+12 V], ink),
       (columns.at(4), [−12 V], stripe)) {
@@ -397,10 +401,305 @@ power header. At the other end it goes to the side of the bus board marked
 ]
 ]
 
+// -------------------------------------------------------------- building
+
+#themed(terracotta)[
+= Building the module
+
+// A numbered step. The circle carries the number, the title is a heading.
+#let step(number, title) = {
+  show heading: it => it.body
+  block(above: 0mm, below: 3.4mm, sticky: true, grid(
+    columns: (8mm, 1fr), column-gutter: 2.6mm, align: horizon,
+    circle(radius: 4mm, fill: terracotta, align(center + horizon,
+      text(font: serif, weight: 700, size: 11pt, fill: cream-soft,
+        str(number)))),
+    text(font: serif, weight: 600, size: 14.5pt,
+      fill: terracotta.darken(15%), heading(level: 2, title))))
+}
+#let note(body) = text(size: 7.8pt, body)
+#let badge(x, y, number, fill: limone, colour: ink) = figure-at(x - 1.9,
+  y - 1.9, circle(radius: 1.9mm, fill: fill, align(center + horizon,
+    text(weight: 700, size: 6.8pt, fill: colour, str(number)))))
+#let rust = terracotta.darken(15%)
+#let bom = "https://wgdmodular.de/module/bom/83/"
+
+The small parts on the back are already soldered. You solder the LED, the
+sockets for the Daisy, the power header, the buttons, the pots and the jacks.
+Keep to the order of the steps, because some joints are out of reach once the
+next part is on. Read the whole chapter before you start.
+
+#block(height: 72mm, width: 100%, above: 4mm, below: 4mm, {
+  figure-at(0, 0, image("assets/build-parts.svg", width: 148mm))
+  let part(x, y, width, count, name, body) = figure-at(x, y,
+    block(width: width * 1mm, {
+      set par(leading: 0.5em)
+      text(size: 7.4pt, weight: 600)[#count × #name]
+      linebreak()
+      text(size: 6.6pt, fill: ink-soft, body)
+    }))
+  part(21.5, 26, 50, 1, [Daisy Seed], [with pins soldered on])
+  part(76.7, 26, 50, 2, [Socket 1 × 20], [surface mount, 2.54 mm])
+  part(21.1, 50.6, 46, 4, [Pot B10K], [Alpha 9 mm, upright])
+  part(68.8, 50.6, 50, 6, [Jack PJ301M-12], [Thonkiconn, 3.5 mm])
+  part(29, 60.4, 22, 1, [LED], [WS2812B])
+  part(71, 60.4, 24, 2, [Button], [6 × 6 × 13 mm])
+  part(108.6, 60.4, 23, 1, [Header], [2 × 5, no shroud])
+})
+
+These are the parts at their actual size. You also need the board, the front
+panel, the nuts that come with the pots and jacks, four knobs and a 10-pin
+ribbon cable. The #link(bom)[bill of materials] on wgdmodular.de lists where
+to buy them.
+
+#pagebreak()
+== Tools
+
+- A soldering iron with a fine tip, at about 330~°C for leaded solder
+  or 360~°C for lead-free
+- Thin solder with a flux core, 0.5 to 0.8 mm, and some extra flux for the
+  LED and the sockets
+- Tweezers and flush cutters
+- A multimeter, for one check before the first power-up
+- Nut drivers for the pots and jacks. Pliers slip and scratch the panel.
+
+== Before you start
+
+The *front* of the board shows the outlines of the pots, jacks and buttons.
+The *back* is the side with all the small parts on it.
+
+Solder only one joint on a part first and check that the part sits straight.
+If not, melt the joint and push the part into place. Once all joints are
+soldered, it will not move any more.
+
+#block(height: 74mm, width: 100%, above: 5mm, below: 4mm, {
+  figure-at(0, 0, image("assets/build-map.svg", width: 148mm))
+  for (y, side) in ((0.6, [Front]), (38.1, [Back])) {
+    figure-at(15, y, tag[← Top])
+    figure-at(54, y, box(width: 40mm, align(center, tag(side))))
+    figure-at(93, y, box(width: 40mm, align(right, tag[Bottom →])))
+  }
+  for (number, x, y) in (
+    (1, 90.5, 20.4), (2, 105.4, 66.4), (2, 105.4, 50), (3, 56.1, 52.2),
+    (4, 78.7, 27.7), (4, 78.6, 12.6),
+    (5, 25.1, 27.7), (5, 25.1, 12.6), (5, 45.9, 27.7), (5, 45.9, 12.7),
+    (5, 64.8, 27.7), (5, 64.9, 12.7), (5, 107.5, 27.7), (5, 107.6, 12.6),
+    (5, 124.8, 27.7), (5, 124.8, 12.6),
+  ) { badge(x, y, number, fill: terracotta, colour: cream-soft) }
+})
+
+Solder the parts in this order: the LED *1*, the sockets for the Daisy *2*,
+the power header *3*, the buttons *4*, then the pots and jacks *5*.
+
+#pagebreak()
+#step(1)[LED]
+
+Solder the LED first, while nothing else is in the way on the front. Keep the
+iron on each joint only briefly, too much heat damages the LED.
+
+#block(height: 146mm, width: 100%, above: 3mm, below: 0mm, {
+  figure-at(0, 0, image("assets/build-led.svg", width: 148mm))
+  figure-at(15, 0.6, tag[Front])
+  figure-at(101, 4.2, block(width: 32mm, callout(fill: rust)[Find the
+    mark][One corner of the LED is cut off or has a dot. It is small and
+    often white on white, so tilt the LED in the light.]))
+  figure-at(62, 102.4, block(width: 71mm, callout(fill: rust)[Which way
+    round][The marked corner goes to the cut corner of the white outline.
+    Ignore the printed 1, some makers number the pads differently.]))
+  for (k, body) in ([Put flux on all four pads and tin one of them.],
+      [Melt the solder, slide the LED in and hold it until the joint sets.],
+      [If it sits flat and straight, solder the other three.]).enumerate() {
+    let x = 15 + k * 40.35
+    badge(x + 2.6, 120.8, k + 1)
+    figure-at(x, 140, block(width: 37.3mm, par(leading: 0.5em,
+      text(size: 7pt, body))))
+  }
+})
+
+#pagebreak()
+#step(2)[Sockets for the Daisy]
+
+The Daisy plugs into two sockets on the back. *Leave it plugged in* while you
+solder, it keeps the sockets in line. If they end up slightly off, the Daisy
+will not fit any more.
+
+#plaque(colour: terracotta, inset: 3mm)[
+  #set text(size: 8pt)
+  If your Daisy came without pins, plug the long ends of the pins into the two
+  sockets, lay the Daisy on top with its parts facing up and solder the pins
+  to it. The sockets keep them straight.
+]
+
+#block(height: 59mm, width: 100%, above: 5mm, below: 4mm, {
+  figure-at(0, 0, image("assets/build-stack.svg", width: 148mm))
+  figure-at(15, 45.6, block(width: 57mm, callout(fill: rust)[Put together][The
+    sockets go on the pins of the Daisy, their feet toward the board.]))
+  figure-at(75.5, 45.6, block(width: 57mm, callout(fill: rust)[No gaps][The
+    Daisy is pushed all the way in and every foot lies on the board.]))
+})
+
++ Push both sockets onto the Daisy's pins as far as they go. They fit either
+  way round.
++ Lay the board on a soft cloth with the back facing up and set the Daisy with
+  its sockets on it. The USB connector goes to the end where _USB_ is
+  printed, toward the top of the module.
++ Move it until every foot lies on its pad, then solder the four feet marked
+  *1* to *4* on the next page, two on each socket.
++ Check from all sides that every foot is on its pad and both sockets sit
+  flat. If not, melt the joints again and correct it now.
++ Solder the rest of the outer feet. Then ease the Daisy out, a little at
+  each end in turn, and solder the inner feet.
+
+#pagebreak()
+#block(above: 0mm, below: 2mm, text(font: serif, weight: 600, size: 12pt,
+  fill: rust)[Where to start])
+
+#block(height: 128mm, width: 100%, above: 2mm, below: 4mm, {
+  figure-at(0, 0, image("assets/build-sockets.svg", width: 148mm))
+  figure-at(21, 0.6, tag[Back])
+  badge(17.6, 69.5, 1)
+  badge(17.6, 110.2, 3)
+  badge(53.6, 72.1, 2)
+  badge(53.6, 112.7, 4)
+  figure-at(62, 52.4, block(width: 71mm, callout(fill: rust)[Outer feet
+    first][Every second foot points outward. You can reach these with the
+    Daisy plugged in. Solder the inner ones once it is out.]))
+  figure-at(62, 116.2, block(width: 71mm, callout(fill: rust)[Keep these holes
+    free][The buttons go there later. The second foot of the right socket
+    carries +12 V, so check it for bridges.]))
+})
+
+Use a little flux. Heat foot and pad together and add solder until it flows
+along the foot. When all 40 feet are done, check that the Daisy still fits,
+then take it out again for the next steps.
+
+#pagebreak()
+#step(3)[Power header]
+
+The power header goes on the back with its long pins up and is soldered from
+the front. Use one *without a shroud*, a shroud would cover the print on the
+board.
+
+#block(height: 126mm, width: 100%, above: 4mm, below: 0mm, {
+  figure-at(0, 0, image("assets/build-header.svg", width: 148mm))
+  figure-at(21, 0.6, tag[Back])
+  figure-at(62, 49.4, block(width: 71mm, callout(fill: rust)[One pin
+    first][The header fits either way round. Solder one pin, check that it
+    sits flat, then solder the other nine.]))
+  figure-at(62, 68.2, block(width: 71mm, callout(fill: rust)[Jumper JP1
+    (optional)][On the left edge of the front. Bridge it before the panel goes
+    on.]))
+  figure-at(62, 82.4, tag[Front])
+  figure-at(62, 115.9, block(width: 33mm, note[*Open.* IN L and IN R are two
+    separate inputs.]))
+  figure-at(99, 115.9, block(width: 34mm, note[*Bridged.* IN L also feeds IN R
+    while IN R is unplugged.]))
+})
+
+#pagebreak()
+#step(4)[Buttons]
+
+The holes in the panel are 3.5 mm wide, about the same as the stem of the
+button. A tilted button rubs on the panel or gets stuck, and it is hard to
+straighten once all four legs are soldered. Before you solder, push both buttons
+through the panel holes to check the fit.
+
+#block(height: 118mm, width: 100%, above: 4mm, below: 3mm, {
+  figure-at(0, 0, image("assets/build-buttons.svg", width: 148mm))
+  figure-at(15, 34.2, block(width: 56mm, callout(fill: rust)[One short
+    leg][The circled leg of SW2 (B2 on the panel) comes out right beside a
+    socket and can hit it.]))
+  figure-at(75.5, 34.2, block(width: 57mm, callout(fill: rust)[Trim it
+    first][Cut it to about 1.5 mm below the button and bend the rest
+    straight.]))
+  figure-at(15, 104.8, block(width: 56mm, callout(fill: verde.darken(15%))[
+    Flat][The button sits on the board and the stem is straight.]))
+  figure-at(75.5, 104.8, block(width: 57mm, callout(fill: stripe)[Tilted][One
+    side is raised and the stem rubs on the panel.]))
+})
+
+Press the button in until it sits flat. If another leg touches something on
+the back, trim it too. Solder one leg *from the front*, on the back the
+sockets are in the way. Look at the button from two sides at eye level. If
+you see a gap, press it down and melt the joint again. When it sits flat,
+solder the other three legs.
+
+#pagebreak()
+#step(5)[Pots and jacks]
+
+Pots and jacks go in from the front and are soldered from the back. Put the
+panel on before you solder, so everything lines up.
+
+#block(height: 118mm, width: 100%, above: 3mm, below: 2mm, {
+  figure-at(0, 0, image("assets/build-front.svg", width: 148mm))
+  figure-at(15, 0.6, tag[Front])
+  figure-at(50.5, 0.6, tag[Back])
+  figure-at(87, 53.4, block(width: 46mm, callout(fill: rust)[No gaps][Every part
+    sits flat on the board.]))
+  figure-at(87, 66.4, tag[P1 from the back])
+  figure-at(87, 97.6, block(width: 46mm, callout(fill: rust)[Check for
+    bridges][The legs of P1 sit right above the voltage regulator. At OUT R, a
+    jack leg sits close to a small capacitor.]))
+  figure-at(80.6, 5.0, text(size: 6.4pt, weight: 700, fill: rust)[P1])
+  figure-at(52.6, 115.2, text(size: 6.4pt, weight: 700, fill: rust)[OUT R ↑])
+})
+
++ Put in all jacks and pots, but *do not solder yet*. Snap off the small tab
+  beside the thread of a pot if it has one.
++ Lay the panel on and screw the nuts on by hand. Press both buttons. They
+  should click and come back up. If one rubs, shift the panel a little.
++ Tighten the nuts. Solder one joint on each part, check again for gaps, then
+  do the rest. The big lugs of the pots take longer to heat up.
+
+#pagebreak()
+#step(6)[Check and power up]
+
+#block(height: 48mm, width: 100%, above: 1mm, below: 3mm, {
+  figure-at(0, 0, image("assets/build-module.svg", width: 148mm))
+  figure-at(15, 12, tag[Top])
+  figure-at(110, 12, box(width: 23mm, align(right, tag[Bottom])))
+  figure-at(44.6, 37.6, block(width: 28mm, align(center, note[Power header])))
+  figure-at(78, 42.4, block(width: 46mm, align(center, note[Daisy, USB toward
+    the top])))
+})
+
++ Look over all joints in good light and clean off the flux. Keep the
+  cleaner out of the pots, jacks and buttons.
++ Leave the Daisy out and set the multimeter to continuity. Hold one probe on
+  one of the six ground pins in the middle of the power header. Touch the
+  other to the two pins on the left end, the two on the right end, the second
+  foot of the right socket and the left end of diode D2. *None of them may
+  beep* for longer than a moment.
++ Plug in the Daisy with its USB connector toward the top. Check that every
+  pin is in its socket.
++ #let pg(target) = context counter(page).at(target).first()
+  #link(<flashing>)[Flash] the #link(label("hardware-test"))[Hardware Test]
+  (page #pg(label("hardware-test"))). Unplug USB,
+  #link(<power>)[connect the ribbon cable] (page #pg(<power>)) and switch on.
+
+The LED runs through red, green, blue and white. After that, B1 steps through
+P1 to P4 and the two CV inputs, and the LED gets brighter as the value goes
+up. B2 switches the outputs between the audio inputs and two test tones. If
+everything works, put the knobs on and flash a firmware.
+
+#table(columns: (auto, 1fr),
+  table.header([Problem], [What to do]),
+  [LED stays dark], [It needs power from the case, USB alone is not enough.
+    Check the ribbon cable, then the marked corner of the LED and its four
+    joints.],
+  [Daisy not found over USB], [Try another USB cable, some only charge. Then
+    hold *BOOT*, tap *RESET* and try again.],
+  [A pot or jack does nothing], [Check its joints and those of the Daisy
+    sockets. Go over bad ones again with a little flux and solder.],
+  [A button sticks], [Loosen the nuts, shift the panel and tighten them
+    again.],
+)
+]
+
 // -------------------------------------------------------------- flashing
 
 #themed(teal)[
-= Flashing a firmware
+= Flashing a firmware <flashing>
 
 The quickest way to change the firmware is the web flasher, which runs in
 your browser and needs nothing installed.
