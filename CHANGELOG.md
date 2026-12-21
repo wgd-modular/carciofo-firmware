@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/wgd-modular/carciofo-firmware/compare/v0.9.1...v0.10.0) (2026-12-21)
+
+
+### Features
+
+* **coda:** Give the filter an audible resonance ([#40](https://github.com/wgd-modular/carciofo-firmware/issues/40)) ([535c73a](https://github.com/wgd-modular/carciofo-firmware/commit/535c73a4127bc98d0b920a5fc0ab8122eb83cb13))
+* **manual:** Add a build guide ([#41](https://github.com/wgd-modular/carciofo-firmware/issues/41)) ([6c1fda3](https://github.com/wgd-modular/carciofo-firmware/commit/6c1fda3cbb0140da5eb8e0e946bf572e813dc682))
+
 ## [0.9.1](https://github.com/wgd-modular/carciofo-firmware/compare/v0.9.0...v0.9.1) (2026-12-18)
 
 
